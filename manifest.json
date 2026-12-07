@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PQC Indicator",
+  "version": "1.0.0",
+  "description": "Shows whether the site you're on uses NIST post-quantum algorithms (ML-KEM key exchange, ML-DSA / SLH-DSA signatures).",
+  "permissions": ["debugger", "tabs", "storage", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "PQC Indicator",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/grey16.png", "32": "icons/grey32.png" }
+  },
+  "icons": { "16": "icons/green16.png", "32": "icons/green32.png", "48": "icons/green48.png", "128": "icons/green128.png" }
+}

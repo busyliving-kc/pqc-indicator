@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PQC Indicator: algorithm guide</title><link rel="stylesheet" href="guide.css"></head>
+<body>
+<main>
+<h1>Which crypto algorithms are quantum-safe?</h1>
+<p class="lead">Every HTTPS connection uses three kinds of algorithm. A large quantum computer would break today's
+<b>key exchange</b> and <b>signature</b> algorithms outright (Shor's algorithm), but only weakens
+<b>symmetric encryption</b> (Grover's algorithm), which a long enough key handles. NIST finished the first
+post-quantum standards in August 2024: <b>ML-KEM</b> (FIPS 203) for key exchange, and <b>ML-DSA</b> (FIPS 204) and
+<b>SLH-DSA</b> (FIPS 205) for signatures.</p>
+
+<div id="yoursite" hidden><h2>This site</h2><p id="yoursiteText"></p></div>
+
+<div class="legend">
+  <span class="tag safe">Quantum-safe</span> NIST-approved and resists quantum attacks
+  <span class="tag ok">Interim</span> resists quantum attacks but isn't the final standard, or has caveats
+  <span class="tag strong">Strong, not PQ</span> strongest classical option (CNSA 1.0 level); still broken by a future quantum computer
+  <span class="tag unsafe">Not quantum-safe / weak</span> secure today, broken by a future quantum computer; for signatures, weaker keys being phased out
+  <span class="tag broken">Broken</span> insecure even today; avoid
+</div>
+
+<section>
+<h2>1. Key exchange <small>(the K half of the icon)</small></h2>
+<p>Agrees the secret key for the session. This matters most <i>right now</i>: an attacker can record encrypted
+traffic today and decrypt it once a quantum computer exists ("harvest now, decrypt later").</p>
+<table>
+<thead><tr><th>Name you'll see</th><th>What it is</th><th>Status</th></tr></thead>
+<tbody>
+<tr data-m="x25519mlkem768"><td>X25519MLKEM768</td><td>Hybrid: classical X25519 combined with ML-KEM-768. What Chrome, Firefox, Safari, Cloudflare and Google use by default.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="secp256r1mlkem768 secp384r1mlkem1024"><td>SecP256r1MLKEM768, SecP384r1MLKEM1024</td><td>Hybrid of NIST elliptic curves with ML-KEM. Favoured where FIPS-validated curves are required.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="mlkem512 mlkem768 mlkem1024"><td>MLKEM512 / 768 / 1024</td><td>Pure ML-KEM (FIPS 203), no classical component. 768 and 1024 are the recommended levels.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="x25519kyber768draft00 x25519kyber768"><td>X25519Kyber768Draft00</td><td>Pre-standard Kyber, used 2023–2024 before ML-KEM was finalised. Being retired.</td><td><span class="tag ok">Interim</span></td></tr>
+<tr data-m="x25519 x448"><td>X25519, X448</td><td>Elliptic-curve Diffie-Hellman (Curve25519/448). Today's most common choice.</td><td><span class="tag unsafe">Not quantum-safe</span></td></tr>
+<tr data-m="p256 p384 p521 secp256r1 secp384r1 secp521r1 ecdhe"><td>P-256, P-384, P-521 (ECDHE)</td><td>NIST elliptic-curve Diffie-Hellman.</td><td><span class="tag unsafe">Not quantum-safe</span></td></tr>
+<tr data-m="ffdhe2048 ffdhe3072 ffdhe4096 dhe"><td>FFDHE / DHE</td><td>Finite-field Diffie-Hellman.</td><td><span class="tag unsafe">Not quantum-safe</span></td></tr>
+<tr data-m="rsa"><td>RSA key transport</td><td>Client encrypts the key with the server's RSA key (TLS 1.2 and older). No forward secrecy either.</td><td><span class="tag broken">Broken</span></td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>2. Signatures <small>(the S half of the icon)</small></h2>
+<p>Proves you're talking to the real server (the certificate chain and the TLS handshake signature). It only has to
+resist attackers <i>at the time of the connection</i>, so it's less urgent than key exchange, and browsers don't yet trust
+post-quantum certificates from public CAs. Until they do, the extension grades the S half by the <b>weakest key in the
+certificate chain</b> (site, intermediate CA and root): green for ML-DSA/SLH-DSA, yellow for strong classical keys
+(P-384, P-521, RSA 3072+), red for weak ones (P-256, RSA 2048, Ed25519).</p>
+<table>
+<thead><tr><th>Name you'll see</th><th>What it is</th><th>Status</th></tr></thead>
+<tbody>
+<tr data-m="mldsa44 mldsa65 mldsa87"><td>ML-DSA-44 / 65 / 87 (mldsa44…)</td><td>Lattice-based signatures, FIPS 204. NIST's main replacement for RSA/ECDSA.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="slhdsa"><td>SLH-DSA (SPHINCS+)</td><td>Hash-based signatures, FIPS 205. Very conservative security, but large and slow; suited to root certificates and firmware.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="lms xmss"><td>LMS, XMSS</td><td>Stateful hash-based signatures (NIST SP 800-208). Approved, but only for things like firmware signing, not websites.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="fndsa falcon"><td>FN-DSA (Falcon)</td><td>Compact lattice signatures, being standardised by NIST as FIPS 206. Not yet used in TLS.</td><td><span class="tag ok">Interim</span></td></tr>
+<tr data-m="mtc"><td>Merkle Tree Certificates</td><td>The certificate design Chrome will use to bring post-quantum authentication to the web; CAs expected to offer them in early 2027.</td><td><span class="tag ok">Interim</span></td></tr>
+<tr data-m="p384 p521 ecdsasecp384r1sha384 ecdsasecp521r1sha512"><td>ECDSA P-384, P-521 (ecdsa_secp384r1_sha384, …521)</td><td>Larger elliptic curves. CNSA 1.0 level; the kind of CA Google recommends moving to now.</td><td><span class="tag strong">Strong, not PQ</span></td></tr>
+<tr data-m="rsa3072 rsa4096 rsa8192"><td>RSA 3072 / 4096-bit</td><td>Larger RSA keys, CNSA 1.0 level. Common for root CAs.</td><td><span class="tag strong">Strong, not PQ</span></td></tr>
+<tr data-m="ed448"><td>Ed448</td><td>EdDSA on Curve448, about 224-bit classical security. Rare on the web.</td><td><span class="tag strong">Strong, not PQ</span></td></tr>
+<tr data-m="p256 ecdsasecp256r1sha256"><td>ECDSA P-256 (ecdsa_secp256r1_sha256)</td><td>The most common certificate key today. <b>Chrome intends to stop trusting CA keys using P-256 from March 15, 2027</b>, and asks site operators to move their own keys off P-256 too.</td><td><span class="tag unsafe">Weak / being distrusted</span></td></tr>
+<tr data-m="rsa2048 rsa1024 rsapssrsaesha256 rsapssrsaesha384 rsapssrsaesha512 rsapsspsssha256 rsapkcs1sha256 rsapkcs1sha384 rsapkcs1sha512"><td>RSA 2048-bit (rsa_pss_rsae_sha256, …)</td><td>The most common RSA size. Weaker than P-256 and below CNSA 1.0, though not part of Chrome's March 2027 change.</td><td><span class="tag unsafe">Weak</span></td></tr>
+<tr data-m="ed25519"><td>Ed25519</td><td>EdDSA on Curve25519, same strength as P-256.</td><td><span class="tag unsafe">Weak</span></td></tr>
+<tr data-m="rsapkcs1sha1 ecdsasha1"><td>rsa_pkcs1_sha1, ecdsa_sha1</td><td>Signatures using SHA-1, which has practical collision attacks.</td><td><span class="tag broken">Broken</span></td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>3. Encryption (cipher) <small>(shown in the popup)</small></h2>
+<p>Encrypts the actual data once the key is agreed. Quantum computers only halve the effective key strength, so
+symmetric ciphers with large keys stay safe. If the key exchange is classical, though, a strong cipher doesn't help:
+the attacker recovers the key instead.</p>
+<table>
+<thead><tr><th>Name you'll see</th><th>What it is</th><th>Status</th></tr></thead>
+<tbody>
+<tr data-m="aes256gcm"><td>AES_256_GCM</td><td>AES with a 256-bit key. About 128-bit strength against a quantum attacker.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="chacha20poly1305"><td>CHACHA20_POLY1305</td><td>256-bit-key stream cipher, popular on phones.</td><td><span class="tag safe">Quantum-safe</span></td></tr>
+<tr data-m="aes128gcm"><td>AES_128_GCM</td><td>AES with a 128-bit key. NIST still considers it adequate; some guidance (e.g. NSA CNSA 2.0) requires 256-bit.</td><td><span class="tag ok">Interim</span></td></tr>
+<tr data-m="aes128cbc aes256cbc"><td>AES_*_CBC</td><td>Older TLS 1.2 mode. The AES key size gives the same quantum resistance as GCM, but CBC has a history of padding-oracle attacks.</td><td><span class="tag ok">Interim</span></td></tr>
+<tr data-m="3descbc rc4128 rc4"><td>3DES, RC4</td><td>Legacy ciphers with known practical attacks.</td><td><span class="tag broken">Broken</span></td></tr>
+</tbody></table>
+<p class="small">Hashes follow the same rule as ciphers: SHA-256, SHA-384, SHA-512 and SHA-3 are fine; SHA-1 and MD5 are broken.</p>
+</section>
+
+<section>
+<h2>Reading the toolbar icon</h2>
+<table class="icons"><tbody>
+<tr><td><b>✓</b> green K, green S</td><td>Quantum-safe key exchange <i>and</i> signature.</td></tr>
+<tr><td><b>!</b> green K, yellow S</td><td>Quantum-safe key exchange; certificate chain uses strong classical keys (P-384 / RSA 3072+). The best available on the web today.</td></tr>
+<tr><td><b>!</b> green K, red S</td><td>Quantum-safe key exchange, but the certificate chain has a weak key such as ECDSA P-256.</td></tr>
+<tr><td><b>?</b> orange K</td><td>Pre-standard Kyber key exchange.</td></tr>
+<tr><td><b>✗</b> red K, red S</td><td>Classical only. Recorded traffic could be decrypted later.</td></tr>
+<tr><td><b>HTTP</b></td><td>No encryption at all.</td></tr>
+</tbody></table>
+</section>
+
+<p class="small">Sources: <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank">NIST PQC project</a>,
+FIPS <a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank">203</a> /
+<a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank">204</a> /
+<a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank">205</a>,
+<a href="https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html" target="_blank">Chrome on quantum-safe HTTPS</a>,
+<a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank">Chrome's ECDSA P-256 CA distrust (Dec 2026)</a>.</p>
+</main>
+<script src="guide.js"></script>
+</body></html>

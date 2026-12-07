@@ -68,6 +68,10 @@ after the extension started watching.
 - The result describes *your* connection: it depends on both the server and your Chrome
   (e.g. `chrome://flags` overrides, enterprise policy `PostQuantumKeyAgreementEnabled`).
 
+## Privacy
+Everything runs locally in your browser. The extension collects nothing, sends nothing to any server,
+and has no analytics. See [PRIVACY.md](PRIVACY.md) for the full policy.
+
 ## Files
 `manifest.json`, `background.js` (debugger hooks, state, badge), `pqc.js` (classification logic),
 `popup.html/.css/.js` (details panel), `guide.html/.css/.js` (algorithm guide), `icons/`.

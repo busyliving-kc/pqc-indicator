@@ -1,5 +1,9 @@
 # PQC Indicator (Chrome extension)
 
+**Open source** under the [MIT License](LICENSE). The full source is here on GitHub:
+read it, audit it, file issues or send pull requests at
+[github.com/busyliving-kc/pqc-indicator](https://github.com/busyliving-kc/pqc-indicator).
+
 A toolbar icon and badge that tell you whether the HTTPS connection to the site you're on uses
 NIST post-quantum cryptography:
 

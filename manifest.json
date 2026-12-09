@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "PQC Indicator",
-  "version": "1.0.0",
-  "description": "Shows whether the site you're on uses NIST post-quantum algorithms (ML-KEM key exchange, ML-DSA / SLH-DSA signatures).",
+  "version": "1.0.1",
+  "description": "Open-source (MIT). Shows whether the site you're on uses NIST post-quantum crypto: ML-KEM key exchange, ML-DSA/SLH-DSA signatures.",
+  "homepage_url": "https://github.com/busyliving-kc/pqc-indicator",
   "permissions": ["debugger", "tabs", "storage", "webNavigation"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
